@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Pousada Ouro</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C96A;
+    --gold-dim: #8B6E2E;
+    --dark: #1A1610;
+    --dark2: #252018;
+    --dark3: #2F2820;
+    --surface: #332C1E;
+    --surface2: #3D3426;
+    --text: #F5EDD8;
+    --text-dim: #9E8E6A;
+    --text-muted: #6B5E42;
+    --green: #5A8A5A;
+    --green-light: #7AB87A;
+    --red: #A85A5A;
+    --red-light: #D07A7A;
+    --blue: #5A7A9E;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--dark);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── VIEWS ─── */
+  .view { display: none; min-height: 100vh; }
+  .view.active { display: flex; flex-direction: column; }
+
+  /* ══════════════════════════════════════
+     TABLET CLOCK-IN VIEW
+  ══════════════════════════════════════ */
+  #view-tablet {
+    background: radial-gradient(ellipse at 50% 0%, #3D3020 0%, var(--dark) 60%);
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+    gap: 32px;
+    position: relative;
+  }
+
+  #view-tablet::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .tablet-header {
+    text-align: center;
+  }
+  .tablet-header .brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: var(--gold);
+    letter-spacing: 2px;
+  }
+  .tablet-header .subtitle {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .clock-display {
+    text-align: center;
+  }
+  .clock-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 64px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1;
+    letter-spacing: -2px;
+  }
+  .clock-date {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 8px;
+    letter-spacing: 1px;
+    text-transform: capitalize;
+  }
+
+  .pin-panel {
+    width: 100%;
+    max-width: 360px;
+    background: var(--surface);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+  }
+
+  .pin-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .pin-display {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .pin-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--text-muted);
+    transition: all 0.15s ease;
+  }
+  .pin-dot.filled {
+    background: var(--gold);
+    border-color: var(--gold);
+    transform: scale(1.1);
+  }
+
+  .pin-name-preview {
+    text-align: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--gold-light);
+    min-height: 26px;
+    margin-bottom: 4px;
+    transition: opacity 0.2s;
+  }
+  .pin-action-preview {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    min-height: 18px;
+    margin-bottom: 20px;
+  }
+
+  .numpad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .numpad-btn {
+    background: var(--surface2);
+    border: 1px solid rgba(201,168,76,0.1);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    height: 64px;
+    cursor: pointer;
+    transition: all 0.1s ease;
+    display: flex; align-items: center; justify-content: center;
+    user-select: none;
+  }
+  .numpad-btn:active, .numpad-btn.pressed {
+    background: var(--surface);
+    transform: scale(0.95);
+    border-color: var(--gold-dim);
+  }
+  .numpad-btn.del {
+    font-size: 18px;
+    color: var(--text-muted);
+  }
+  .numpad-btn.confirm {
+    background: var(--gold-dim);
+    border-color: var(--gold);
+    color: var(--dark);
+    font-size: 14px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 1px;
+  }
+  .numpad-btn.confirm:active { background: var(--gold); }
+
+  .tablet-feedback {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: 100;
+  }
+  .tablet-feedback.show { opacity: 1; pointer-events: all; }
+  .tablet-feedback.success { background: rgba(26,22,16,0.96); }
+  .tablet-feedback.error   { background: rgba(26,22,16,0.96); }
+
+  .feedback-icon {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+  }
+  .feedback-icon.ok  { background: rgba(90,138,90,0.2); border: 2px solid var(--green-light); }
+  .feedback-icon.err { background: rgba(168,90,90,0.2); border: 2px solid var(--red-light); }
+
+  .feedback-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    color: var(--text);
+  }
+  .feedback-msg {
+    font-size: 14px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+  .feedback-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 32px;
+    color: var(--gold);
+  }
+
+  /* ── TIPO PANEL (escolha entrada/almoço/saída) ── */
+  .tipo-panel {
+    width: 100%;
+    max-width: 360px;
+    background: var(--surface);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    display: none;
+    text-align: center;
+  }
+  .tipo-panel.active { display: block; }
+
+  .tipo-greeting {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--gold-light);
+    margin-bottom: 6px;
+  }
+  .tipo-question {
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+  }
+  .tipo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .tipo-btn {
+    background: var(--surface2);
+    border: 1px solid rgba(201,168,76,0.12);
+    border-radius: var(--radius-sm);
+    color: var(--text-dim);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 18px 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    line-height: 1.3;
+  }
+  .tipo-btn:active { transform: scale(0.96); }
+  .tipo-btn.entrada  { border-color: rgba(90,122,158,0.3); }
+  .tipo-btn.entrada:hover  { background: rgba(90,122,158,0.15); color: #8AAAD0; border-color: #5A7A9E; }
+  .tipo-btn.s-almoco { border-color: rgba(201,168,76,0.2); }
+  .tipo-btn.s-almoco:hover { background: rgba(201,168,76,0.1); color: var(--gold-light); border-color: var(--gold-dim); }
+  .tipo-btn.v-almoco { border-color: rgba(201,168,76,0.2); }
+  .tipo-btn.v-almoco:hover { background: rgba(201,168,76,0.1); color: var(--gold-light); border-color: var(--gold-dim); }
+  .tipo-btn.saida    { border-color: rgba(90,138,90,0.3); }
+  .tipo-btn.saida:hover    { background: rgba(90,138,90,0.15); color: var(--green-light); border-color: var(--green); }
+  .tipo-btn .tipo-icon { font-size: 22px; }
+  .tipo-cancel {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    margin-top: 4px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    transition: color 0.2s;
+  }
+  .tipo-cancel:hover { color: var(--text-dim); }
+
+  /* first-login setup */
+  .setup-panel {
+    width: 100%;
+    max-width: 360px;
+    background: var(--surface);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    text-align: center;
+    display: none;
+  }
+  .setup-panel.active { display: block; }
+  .setup-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .setup-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+  .setup-step { margin-bottom: 16px; }
+  .setup-step-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  /* ══════════════════════════════════════
+     ADMIN VIEW
+  ══════════════════════════════════════ */
+  #view-admin {
+    background: var(--dark2);
+    flex-direction: column;
+  }
+
+  .admin-topbar {
+    background: var(--dark);
+    border-bottom: 1px solid rgba(201,168,76,0.15);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .admin-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--gold);
+  }
+  .admin-brand span {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    display: block;
+    margin-top: 2px;
+  }
+
+  .admin-tabs {
+    display: flex;
+    gap: 4px;
+  }
+  .admin-tab {
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    background: none;
+  }
+  .admin-tab.active {
+    background: var(--surface);
+    color: var(--gold);
+    border-color: rgba(201,168,76,0.2);
+  }
+
+  .admin-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .btn {
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    border: none;
+  }
+  .btn-gold {
+    background: var(--gold-dim);
+    color: var(--dark);
+    font-weight: 500;
+  }
+  .btn-gold:hover { background: var(--gold); }
+  .btn-outline {
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--surface2);
+  }
+  .btn-outline:hover { border-color: var(--gold-dim); color: var(--gold); }
+  .btn-danger {
+    background: transparent;
+    color: var(--red-light);
+    border: 1px solid rgba(168,90,90,0.3);
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+  .btn-danger:hover { background: rgba(168,90,90,0.1); }
+  .btn-sm {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  .admin-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+  }
+
+  .admin-section { display: none; }
+  .admin-section.active { display: block; }
+
+  /* Registros */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--text);
+  }
+  .section-title small {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 400;
+    margin-left: 8px;
+  }
+
+  .filter-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filter-select, .filter-input {
+    background: var(--surface);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    padding: 8px 12px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .filter-select:focus, .filter-input:focus {
+    outline: none;
+    border-color: var(--gold-dim);
+  }
+
+  .registros-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .registros-table th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-bottom: 1px solid rgba(201,168,76,0.1);
+    font-weight: 400;
+  }
+  .registros-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--text-dim);
+  }
+  .registros-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .registros-table td.name {
+    font-family: 'Playfair Display', serif;
+    font-size: 14px;
+    color: var(--text);
+  }
+  .registros-table td.time {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--gold-light);
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .badge-entrada { background: rgba(90,122,158,0.2); color: #8AAAD0; }
+  .badge-saida   { background: rgba(90,138,90,0.2); color: var(--green-light); }
+  .badge-pendente { background: rgba(201,168,76,0.15); color: var(--gold); }
+  .badge-sync    { background: rgba(90,90,90,0.3); color: #888; font-size: 10px; }
+
+  .sync-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .sync-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green-light);
+    animation: pulse 2s infinite;
+  }
+  .sync-dot.offline { background: var(--gold); animation: none; }
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* Colaboradores */
+  .colab-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .colab-card {
+    background: var(--surface);
+    border: 1px solid rgba(201,168,76,0.1);
+    border-radius: var(--radius);
+    padding: 20px;
+    transition: border-color 0.2s;
+  }
+  .colab-card:hover { border-color: rgba(201,168,76,0.25); }
+
+  .colab-card-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .colab-avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 2px solid var(--gold-dim);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+  .colab-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    color: var(--text);
+  }
+  .colab-pin-info {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .colab-card-footer {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .colab-status {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Configurações */
+  .config-section {
+    max-width: 600px;
+  }
+  .config-block {
+    background: var(--surface);
+    border: 1px solid rgba(201,168,76,0.1);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .config-block-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .config-block-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+  .config-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .config-row:last-child { border-bottom: none; }
+  .config-row label {
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .config-row label small {
+    display: block;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .config-input {
+    background: var(--surface2);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 7px 12px;
+    font-size: 13px;
+    font-family: 'DM Mono', monospace;
+    width: 180px;
+  }
+  .config-input:focus { outline: none; border-color: var(--gold-dim); }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--dark3);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: var(--radius);
+    padding: 28px;
+    width: 100%;
+    max-width: 420px;
+  }
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .modal-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+  .form-field { margin-bottom: 16px; }
+  .form-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    display: block;
+  }
+  .form-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .form-input:focus { outline: none; border-color: var(--gold-dim); }
+  .modal-footer {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 24px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: var(--surface);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: var(--radius-sm);
+    padding: 12px 20px;
+    font-size: 13px;
+    color: var(--text);
+    z-index: 999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s ease;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* Switch nav (bottom of tablet) */
+  .view-switcher {
+    position: fixed;
+    bottom: 16px; right: 16px;
+    z-index: 50;
+    display: flex;
+    gap: 8px;
+  }
+  .switcher-btn {
+    background: var(--surface);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 20px;
+    color: var(--text-muted);
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 6px 14px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .switcher-btn:hover { color: var(--gold); border-color: var(--gold-dim); }
+
+  /* Sheets config */
+  .sheets-url-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .sheets-url-row .config-input { flex: 1; width: auto; }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+  .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+
+  /* Pending sync badge */
+  .pending-count {
+    background: var(--gold-dim);
+    color: var(--dark);
+    border-radius: 10px;
+    padding: 2px 7px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+
+  @media (max-width: 500px) {
+    .clock-time { font-size: 48px; }
+    .admin-content { padding: 16px; }
+    .colab-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ TABLET VIEW ══════════════ -->
+<div id="view-tablet" class="view active">
+
+  <div class="tablet-header">
+    <div class="brand">Pousada Ouro</div>
+  </div>
+
+  <div class="clock-display">
+    <div class="clock-time" id="clock-time">00:00:00</div>
+    <div class="clock-date" id="clock-date">—</div>
+  </div>
+
+  <!-- Normal PIN panel -->
+  <div class="pin-panel" id="pin-panel">
+    <div class="pin-label">Digite seu código</div>
+    <div class="pin-display" id="pin-display"></div>
+    <div class="pin-name-preview" id="pin-name-preview"></div>
+    <div class="pin-action-preview" id="pin-action-preview"></div>
+    <div class="numpad">
+      <button class="numpad-btn" data-n="1">1</button>
+      <button class="numpad-btn" data-n="2">2</button>
+      <button class="numpad-btn" data-n="3">3</button>
+      <button class="numpad-btn" data-n="4">4</button>
+      <button class="numpad-btn" data-n="5">5</button>
+      <button class="numpad-btn" data-n="6">6</button>
+      <button class="numpad-btn" data-n="7">7</button>
+      <button class="numpad-btn" data-n="8">8</button>
+      <button class="numpad-btn" data-n="9">9</button>
+      <button class="numpad-btn del" data-action="del">⌫</button>
+      <button class="numpad-btn" data-n="0">0</button>
+      <button class="numpad-btn confirm" data-action="confirm">OK</button>
+    </div>
+  </div>
+
+  <!-- First-login setup panel -->
+  <div class="setup-panel" id="setup-panel">
+    <div class="setup-title" id="setup-name-display"></div>
+    <div class="setup-sub">Bem-vindo! Cadastre um código de 4 dígitos que só você saberá.</div>
+    <div class="setup-step">
+      <div class="setup-step-label" id="setup-step-label">Escolha seu PIN</div>
+      <div class="pin-display" id="setup-pin-display"></div>
+    </div>
+    <div class="numpad">
+      <button class="numpad-btn" data-setup="1">1</button>
+      <button class="numpad-btn" data-setup="2">2</button>
+      <button class="numpad-btn" data-setup="3">3</button>
+      <button class="numpad-btn" data-setup="4">4</button>
+      <button class="numpad-btn" data-setup="5">5</button>
+      <button class="numpad-btn" data-setup="6">6</button>
+      <button class="numpad-btn" data-setup="7">7</button>
+      <button class="numpad-btn" data-setup="8">8</button>
+      <button class="numpad-btn" data-setup="9">9</button>
+      <button class="numpad-btn del" data-setup-action="del">⌫</button>
+      <button class="numpad-btn" data-setup="0">0</button>
+      <button class="numpad-btn confirm" data-setup-action="confirm">OK</button>
+    </div>
+  </div>
+
+  <!-- Tipo selection panel -->
+  <div class="tipo-panel" id="tipo-panel">
+    <div class="tipo-greeting" id="tipo-greeting">Olá!</div>
+    <div class="tipo-question">O que deseja registrar?</div>
+    <div class="tipo-grid">
+      <button class="tipo-btn entrada" data-tipo="Entrada">
+        <span class="tipo-icon">🌅</span>
+        Entrada
+      </button>
+      <button class="tipo-btn s-almoco" data-tipo="Saída almoço">
+        <span class="tipo-icon">🍽️</span>
+        Saída almoço
+      </button>
+      <button class="tipo-btn v-almoco" data-tipo="Volta almoço">
+        <span class="tipo-icon">↩️</span>
+        Volta almoço
+      </button>
+      <button class="tipo-btn saida" data-tipo="Saída">
+        <span class="tipo-icon">🌇</span>
+        Saída
+      </button>
+    </div>
+    <button class="tipo-cancel" id="tipo-cancel">← Cancelar</button>
+  </div>
+
+  <!-- Feedback overlay -->
+  <div class="tablet-feedback" id="tablet-feedback">
+    <div class="feedback-icon" id="feedback-icon"></div>
+    <div class="feedback-name" id="feedback-name"></div>
+    <div class="feedback-time" id="feedback-time"></div>
+    <div class="feedback-msg" id="feedback-msg"></div>
+  </div>
+
+</div>
+
+<!-- ══════════════ ADMIN VIEW ══════════════ -->
+<div id="view-admin" class="view">
+
+  <div class="admin-topbar">
+    <div class="admin-brand">
+      Pousada Ouro
+      <span>Painel de Ponto</span>
+    </div>
+    <div class="admin-tabs">
+      <button class="admin-tab active" data-tab="registros">Registros</button>
+      <button class="admin-tab" data-tab="colaboradores">Colaboradores</button>
+      <button class="admin-tab" data-tab="manual">Lançamento Manual</button>
+      <button class="admin-tab" data-tab="config">Configuração</button>
+    </div>
+    <div class="admin-actions">
+      <div class="sync-status">
+        <div class="sync-dot" id="sync-dot"></div>
+        <span id="sync-label">Online</span>
+      </div>
+      <button class="btn btn-gold" id="btn-sync-now">↑ Sincronizar</button>
+    </div>
+  </div>
+
+  <div class="admin-content">
+
+    <!-- REGISTROS TAB -->
+    <div class="admin-section active" id="tab-registros">
+      <div class="section-header">
+        <div class="section-title">
+          Registros
+          <small id="registros-count">0 entradas hoje</small>
+        </div>
+        <button class="btn btn-outline" id="btn-export-csv">⬇ Exportar CSV</button>
+      </div>
+      <div class="filter-row">
+        <select class="filter-select" id="filter-date">
+          <option value="today">Hoje</option>
+          <option value="week">Esta semana</option>
+          <option value="all">Todos</option>
+        </select>
+        <select class="filter-select" id="filter-colab">
+          <option value="">Todos os colaboradores</option>
+        </select>
+        <span id="pending-sync-info" style="font-size:12px;color:var(--gold);display:none">
+          <span class="pending-count" id="pending-count-badge">0</span> aguardando sync
+        </span>
+      </div>
+      <table class="registros-table">
+        <thead>
+          <tr>
+            <th>Colaborador</th>
+            <th>Tipo</th>
+            <th>Horário</th>
+            <th>Data</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="registros-tbody"></tbody>
+      </table>
+      <div class="empty-state" id="registros-empty" style="display:none">
+        <div class="icon">📋</div>
+        Nenhum registro encontrado para o filtro selecionado.
+      </div>
+    </div>
+
+    <!-- COLABORADORES TAB -->
+    <div class="admin-section" id="tab-colaboradores">
+      <div class="section-header">
+        <div class="section-title">Colaboradores</div>
+        <button class="btn btn-gold" id="btn-add-colab">+ Adicionar</button>
+      </div>
+      <div class="colab-grid" id="colab-grid"></div>
+    </div>
+
+    <!-- MANUAL TAB -->
+    <div class="admin-section" id="tab-manual">
+      <div class="config-section" style="max-width:520px">
+        <div class="section-header">
+          <div class="section-title">Lançamento Manual
+            <small>para esquecimentos, saídas antecipadas e ajustes</small>
+          </div>
+        </div>
+        <div class="config-block">
+          <div class="config-block-title">Registrar ponto manualmente</div>
+          <div class="config-block-sub">Use quando o colaborador esqueceu de bater o ponto, passou mal, saiu mais cedo ou qualquer outra exceção. O registro ficará marcado como "Manual" para rastreabilidade.</div>
+
+          <div class="form-field">
+            <label class="form-label">Colaborador</label>
+            <select class="form-input" id="manual-colab" style="cursor:pointer">
+              <option value="">Selecione...</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label">Tipo</label>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:var(--text-dim)">
+                <input type="radio" name="manual-tipo" value="Entrada" checked style="accent-color:var(--gold)"> Entrada
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:var(--text-dim)">
+                <input type="radio" name="manual-tipo" value="Saída almoço" style="accent-color:var(--gold)"> Saída almoço
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:var(--text-dim)">
+                <input type="radio" name="manual-tipo" value="Volta almoço" style="accent-color:var(--gold)"> Volta almoço
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:var(--text-dim)">
+                <input type="radio" name="manual-tipo" value="Saída" style="accent-color:var(--gold)"> Saída
+              </label>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:16px;flex-wrap:wrap">
+            <div class="form-field" style="flex:1;min-width:140px">
+              <label class="form-label">Data</label>
+              <input type="date" class="form-input" id="manual-data" />
+            </div>
+            <div class="form-field" style="flex:1;min-width:120px">
+              <label class="form-label">Horário</label>
+              <input type="time" class="form-input" id="manual-horario" />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label">Motivo / Observação</label>
+            <input type="text" class="form-input" id="manual-obs" placeholder="Ex: saiu mais cedo, irmã adoeceu" />
+          </div>
+
+          <div style="text-align:right;margin-top:8px">
+            <button class="btn btn-gold" id="btn-salvar-manual">Salvar registro</button>
+          </div>
+        </div>
+
+        <div class="config-block">
+          <div class="config-block-title">Registros manuais recentes</div>
+          <table class="registros-table" style="margin-top:8px">
+            <thead>
+              <tr>
+                <th>Colaborador</th><th>Tipo</th><th>Horário</th><th>Data</th><th>Motivo</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="manual-tbody"></tbody>
+          </table>
+          <div class="empty-state" id="manual-empty" style="display:none;padding:30px 0">
+            <div class="icon">✏️</div>
+            Nenhum lançamento manual ainda.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONFIG TAB -->
+    <div class="admin-section" id="tab-config">
+      <div class="config-section">
+        <div class="config-block">
+          <div class="config-block-title">Google Sheets</div>
+          <div class="config-block-sub">
+            Cole a URL do seu Google Apps Script (Web App) para sincronização automática dos registros.
+            Os dados são enviados via POST e você controla tudo na sua conta Google.
+          </div>
+          <div class="config-row">
+            <label>
+              URL do Web App
+              <small>Google Apps Script → Implantar → Web App</small>
+            </label>
+          </div>
+          <div class="sheets-url-row" style="margin-bottom:16px">
+            <input type="text" class="config-input" id="sheets-url" placeholder="https://script.google.com/macros/s/..." />
+            <button class="btn btn-gold btn-sm" id="btn-save-sheets-url">Salvar</button>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);line-height:1.7">
+            📋 <strong style="color:var(--text-dim)">Como configurar (5 minutos):</strong><br>
+            1. Abra Google Sheets → Extensões → Apps Script<br>
+            2. Cole o código do <strong style="color:var(--gold)">apps-script.gs</strong> (incluído abaixo)<br>
+            3. Implante como Web App com acesso "Qualquer pessoa"<br>
+            4. Copie a URL gerada e cole acima
+          </div>
+        </div>
+
+        <div class="config-block">
+          <div class="config-block-title">Apps Script — código pronto</div>
+          <div class="config-block-sub">Cole este código no Google Apps Script da sua planilha.</div>
+          <pre style="background:var(--dark);border:1px solid rgba(201,168,76,0.1);border-radius:10px;padding:16px;font-size:11px;color:var(--text-dim);overflow-x:auto;line-height:1.6;font-family:'DM Mono',monospace">function doPost(e) {
+  var sheet = SpreadsheetApp
+    .getActiveSpreadsheet()
+    .getSheetByName("Registros");
+  if (!sheet) {
+    sheet = SpreadsheetApp
+      .getActiveSpreadsheet()
+      .insertSheet("Registros");
+    sheet.appendRow([
+      "ID","Colaborador","Tipo",
+      "Horário","Data","Sync"
+    ]);
+  }
+  var data = JSON.parse(e.postData.contents);
+  data.forEach(function(r) {
+    sheet.appendRow([
+      r.id, r.nome, r.tipo,
+      r.horario, r.data,
+      new Date().toISOString()
+    ]);
+  });
+  return ContentService
+    .createTextOutput(
+      JSON.stringify({ok:true})
+    )
+    .setMimeType(
+      ContentService.MimeType.JSON
+    );
+}</pre>
+        </div>
+
+        <div class="config-block">
+          <div class="config-block-title">Segurança</div>
+          <div class="config-block-sub">Senha de acesso ao painel administrativo.</div>
+          <div class="config-row">
+            <label>
+              Senha do painel admin
+              <small>Necessária para sair do modo quiosque</small>
+            </label>
+            <input type="password" class="config-input" id="admin-password" placeholder="••••••" />
+          </div>
+          <div style="text-align:right;margin-top:12px">
+            <button class="btn btn-gold btn-sm" id="btn-save-password">Salvar senha</button>
+          </div>
+        </div>
+
+        <div class="config-block">
+          <div class="config-block-title">Dados</div>
+          <div class="config-block-sub">Gerencie os dados locais do sistema.</div>
+          <div class="config-row">
+            <label>
+              Exportar todos os registros
+              <small>Arquivo CSV com histórico completo</small>
+            </label>
+            <button class="btn btn-outline btn-sm" id="btn-export-all">Exportar</button>
+          </div>
+          <div class="config-row">
+            <label>
+              Limpar registros sincronizados
+              <small>Remove apenas os já enviados ao Google Sheets</small>
+            </label>
+            <button class="btn btn-danger btn-sm" id="btn-clear-synced">Limpar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════ MODAIS ══════════ -->
+<!-- Login admin -->
+<div class="modal-overlay" id="modal-admin-login">
+  <div class="modal">
+    <div class="modal-title">Painel Administrativo</div>
+    <div class="modal-sub">Digite a senha para acessar.</div>
+    <div class="form-field">
+      <label class="form-label">Senha</label>
+      <input type="password" class="form-input" id="input-admin-pw" placeholder="••••••" />
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="btn-cancel-login">Cancelar</button>
+      <button class="btn btn-gold" id="btn-do-login">Entrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Adicionar colaborador -->
+<div class="modal-overlay" id="modal-add-colab">
+  <div class="modal">
+    <div class="modal-title">Novo Colaborador</div>
+    <div class="modal-sub">O colaborador cadastrará o PIN no primeiro acesso ao tablet.</div>
+    <div class="form-field">
+      <label class="form-label">Nome completo</label>
+      <input type="text" class="form-input" id="input-colab-name" placeholder="Ex: Ana Paula" />
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="btn-cancel-add-colab">Cancelar</button>
+      <button class="btn btn-gold" id="btn-confirm-add-colab">Adicionar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reset PIN -->
+<div class="modal-overlay" id="modal-reset-pin">
+  <div class="modal">
+    <div class="modal-title">Resetar PIN</div>
+    <div class="modal-sub" id="reset-pin-sub">O colaborador precisará cadastrar um novo PIN no próximo acesso.</div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="btn-cancel-reset">Cancelar</button>
+      <button class="btn btn-danger" id="btn-confirm-reset">Confirmar reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- Switcher (demo) -->
+<div class="view-switcher" id="view-switcher-tablet">
+  <button class="switcher-btn" id="btn-go-admin">⚙ Admin</button>
+</div>
+<div class="view-switcher" id="view-switcher-admin" style="display:none">
+  <button class="switcher-btn" id="btn-go-tablet">← Tablet</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════
+const STORAGE_KEY_COLABS    = 'po_colabs';
+const STORAGE_KEY_REGISTROS = 'po_registros';
+const STORAGE_KEY_CONFIG    = 'po_config';
+
+function loadColabs() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY_COLABS)) || []; }
+  catch { return []; }
+}
+function saveColabs(c) { localStorage.setItem(STORAGE_KEY_COLABS, JSON.stringify(c)); }
+
+function loadRegistros() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY_REGISTROS)) || []; }
+  catch { return []; }
+}
+function saveRegistros(r) { localStorage.setItem(STORAGE_KEY_REGISTROS, JSON.stringify(r)); }
+
+function loadConfig() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY_CONFIG)) || {}; }
+  catch { return {}; }
+}
+function saveConfig(c) { localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(c)); }
+
+// Seed demo colaboradores if empty
+function seedIfEmpty() {
+  let colabs = loadColabs();
+  if (colabs.length === 0) {
+    const names = [
+      'Alessandra','Ana Beatriz','Ana Paula','Diego','Filipe',
+      'Giovane','Hailson','Igor','Irineu','Isabela',
+      'Isaque','Kauã','Lico','Márcia','Maria',
+      'Marileia','Nelson','Raquel','Roseane','Shirlei',
+      'Solange','Yan','Yana'
+    ];
+    colabs = names.map((n,i) => ({
+      id: 'c' + (i+1),
+      nome: n,
+      pin: null, // null = needs first setup
+      ativo: true,
+      criado: new Date().toISOString()
+    }));
+    saveColabs(colabs);
+  }
+}
+seedIfEmpty();
+
+// ══════════════════════════════════════
+//  CLOCK
+// ══════════════════════════════════════
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock-time').textContent =
+    now.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  document.getElementById('clock-date').textContent =
+    now.toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// ══════════════════════════════════════
+//  PIN LOGIC (tablet)
+// ══════════════════════════════════════
+let pinBuffer = '';
+const MAX_PIN = 4;
+
+function renderPinDots(containerId, length, filled) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = '';
+  for (let i = 0; i < length; i++) {
+    const d = document.createElement('div');
+    d.className = 'pin-dot' + (i < filled ? ' filled' : '');
+    el.appendChild(d);
+  }
+}
+
+function lookupPin(pin) {
+  return loadColabs().find(c => c.pin === pin && c.ativo);
+}
+
+function getNextAction(colaborador) {
+  // Look at today's registros for this colaborador
+  const today = new Date().toLocaleDateString('pt-BR');
+  const regs = loadRegistros().filter(r =>
+    r.colabId === colaborador.id && r.data === today
+  );
+  // Alternate entrada/saída
+  if (regs.length % 2 === 0) return 'Entrada';
+  return 'Saída';
+}
+
+function onPinInput(digit) {
+  if (pinBuffer.length >= MAX_PIN) return;
+  pinBuffer += digit;
+  renderPinDots('pin-display', MAX_PIN, pinBuffer.length);
+
+  // Live preview: check if any colab matches so far
+  const match = loadColabs().find(c => c.pin && c.pin.startsWith(pinBuffer) && c.ativo);
+  if (pinBuffer.length === MAX_PIN) {
+    const found = lookupPin(pinBuffer);
+    if (found) {
+      document.getElementById('pin-name-preview').textContent = found.nome;
+  document.getElementById('pin-action-preview').textContent = '';
+    } else {
+      document.getElementById('pin-name-preview').textContent = '';
+      document.getElementById('pin-action-preview').textContent = '';
+    }
+  } else {
+    document.getElementById('pin-name-preview').textContent = '';
+    document.getElementById('pin-action-preview').textContent = '';
+  }
+}
+
+function onPinDel() {
+  pinBuffer = pinBuffer.slice(0, -1);
+  renderPinDots('pin-display', MAX_PIN, pinBuffer.length);
+  document.getElementById('pin-name-preview').textContent = '';
+  document.getElementById('pin-action-preview').textContent = '';
+}
+
+// Colaborador aguardando seleção de tipo
+let pendingColab = null;
+
+function onPinConfirm() {
+  if (pinBuffer.length < 1) return;
+
+  const found = lookupPin(pinBuffer);
+  if (found) {
+    pendingColab = found;
+    showTipoPanel(found);
+  } else {
+    showFeedback(false, '', '', 'Código não reconhecido. Tente novamente.');
+  }
+  pinBuffer = '';
+  renderPinDots('pin-display', MAX_PIN, 0);
+  document.getElementById('pin-name-preview').textContent = '';
+  document.getElementById('pin-action-preview').textContent = '';
+}
+
+function showTipoPanel(colaborador) {
+  document.getElementById('pin-panel').style.display = 'none';
+  const panel = document.getElementById('tipo-panel');
+  const hora = new Date().getHours();
+  // Friendly greeting based on time
+  const saudacao = hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite';
+  const primeiroNome = colaborador.nome.split(' ')[0];
+  document.getElementById('tipo-greeting').textContent = saudacao + ', ' + primeiroNome + '!';
+  panel.classList.add('active');
+}
+
+function hideTipoPanel() {
+  document.getElementById('tipo-panel').classList.remove('active');
+  document.getElementById('pin-panel').style.display = '';
+  pendingColab = null;
+}
+
+// Tipo buttons
+document.querySelectorAll('.tipo-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (!pendingColab) return;
+    registerPonto(pendingColab, btn.dataset.tipo);
+    hideTipoPanel();
+  });
+});
+
+document.getElementById('tipo-cancel').addEventListener('click', hideTipoPanel);
+
+
+
+function registerPonto(colaborador, tipo) {
+  const now = new Date();
+  const horario = now.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+  const data = now.toLocaleDateString('pt-BR');
+
+  const reg = {
+    id: Date.now() + '_' + colaborador.id,
+    colabId: colaborador.id,
+    nome: colaborador.nome,
+    tipo,
+    horario,
+    data,
+    ts: now.toISOString(),
+    synced: false
+  };
+
+  const regs = loadRegistros();
+  regs.push(reg);
+  saveRegistros(regs);
+
+  showFeedback(true, colaborador.nome, '', '');
+  trySyncBackground();
+}
+
+// ══════════════════════════════════════
+//  FIRST LOGIN SETUP
+// ══════════════════════════════════════
+let setupColab = null;
+let setupBuffer = '';
+let setupFirstPin = '';
+let setupPhase = 1; // 1=choose, 2=confirm
+
+function startSetup(colab) {
+  setupColab = colab;
+  setupBuffer = '';
+  setupFirstPin = '';
+  setupPhase = 1;
+  document.getElementById('pin-panel').style.display = 'none';
+  document.getElementById('setup-panel').classList.add('active');
+  document.getElementById('setup-name-display').textContent = colab.nome;
+  document.getElementById('setup-step-label').textContent = 'Escolha seu PIN (4 dígitos)';
+  renderPinDots('setup-pin-display', MAX_PIN, 0);
+}
+
+function onSetupInput(digit) {
+  if (setupBuffer.length >= MAX_PIN) return;
+  setupBuffer += digit;
+  renderPinDots('setup-pin-display', MAX_PIN, setupBuffer.length);
+}
+
+function onSetupDel() {
+  setupBuffer = setupBuffer.slice(0, -1);
+  renderPinDots('setup-pin-display', MAX_PIN, setupBuffer.length);
+}
+
+function onSetupConfirm() {
+  if (setupBuffer.length < MAX_PIN) return;
+  if (setupPhase === 1) {
+    setupFirstPin = setupBuffer;
+    setupBuffer = '';
+    setupPhase = 2;
+    document.getElementById('setup-step-label').textContent = 'Confirme seu PIN';
+    renderPinDots('setup-pin-display', MAX_PIN, 0);
+  } else {
+    if (setupBuffer === setupFirstPin) {
+      // Check if PIN already in use
+      const taken = loadColabs().find(c => c.pin === setupBuffer && c.id !== setupColab.id);
+      if (taken) {
+        document.getElementById('setup-step-label').textContent = 'PIN já em uso! Escolha outro:';
+        setupBuffer = ''; setupPhase = 1; setupFirstPin = '';
+        renderPinDots('setup-pin-display', MAX_PIN, 0);
+        return;
+      }
+      // Save
+      const colabs = loadColabs();
+      const idx = colabs.findIndex(c => c.id === setupColab.id);
+      colabs[idx].pin = setupBuffer;
+      saveColabs(colabs);
+      document.getElementById('setup-panel').classList.remove('active');
+      document.getElementById('pin-panel').style.display = '';
+      showFeedback(true, setupColab.nome, '', 'PIN cadastrado! Bem-vindo(a)!');
+      setupColab = null;
+    } else {
+      document.getElementById('setup-step-label').textContent = 'PINs diferentes! Tente novamente:';
+      setupBuffer = ''; setupPhase = 1; setupFirstPin = '';
+      renderPinDots('setup-pin-display', MAX_PIN, 0);
+    }
+  }
+}
+
+// ══════════════════════════════════════
+//  FEEDBACK OVERLAY
+// ══════════════════════════════════════
+let feedbackTimer = null;
+
+function showFeedback(ok, name, time, msg) {
+  const el = document.getElementById('tablet-feedback');
+  const icon = document.getElementById('feedback-icon');
+  icon.className = 'feedback-icon ' + (ok ? 'ok' : 'err');
+  icon.textContent = ok ? '✓' : '✗';
+  document.getElementById('feedback-name').textContent = name;
+  document.getElementById('feedback-time').textContent = time;
+  document.getElementById('feedback-msg').textContent = ok ? 'Registrado com sucesso' : msg;
+  el.className = 'tablet-feedback show ' + (ok ? 'success' : 'error');
+  if (feedbackTimer) clearTimeout(feedbackTimer);
+  feedbackTimer = setTimeout(() => {
+    el.className = 'tablet-feedback';
+  }, 2500);
+}
+
+// ══════════════════════════════════════
+//  NUMPAD EVENTS
+// ══════════════════════════════════════
+document.querySelectorAll('.numpad-btn[data-n]').forEach(btn => {
+  btn.addEventListener('click', () => onPinInput(btn.dataset.n));
+});
+document.querySelector('.numpad-btn[data-action="del"]').addEventListener('click', onPinDel);
+document.querySelector('.numpad-btn[data-action="confirm"]').addEventListener('click', onPinConfirm);
+
+document.querySelectorAll('.numpad-btn[data-setup]').forEach(btn => {
+  btn.addEventListener('click', () => onSetupInput(btn.dataset.setup));
+});
+document.querySelector('.numpad-btn[data-setup-action="del"]').addEventListener('click', onSetupDel);
+document.querySelector('.numpad-btn[data-setup-action="confirm"]').addEventListener('click', onSetupConfirm);
+
+// Init pin dots
+renderPinDots('pin-display', MAX_PIN, 0);
+
+// ══════════════════════════════════════
+//  VIEW SWITCHING
+// ══════════════════════════════════════
+const config = loadConfig();
+let adminPassword = config.adminPassword || 'ouro2026';
+
+document.getElementById('btn-go-admin').addEventListener('click', () => {
+  document.getElementById('modal-admin-login').classList.add('open');
+  document.getElementById('input-admin-pw').value = '';
+  document.getElementById('input-admin-pw').focus();
+});
+
+document.getElementById('btn-cancel-login').addEventListener('click', () => {
+  document.getElementById('modal-admin-login').classList.remove('open');
+});
+
+document.getElementById('btn-do-login').addEventListener('click', doAdminLogin);
+document.getElementById('input-admin-pw').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doAdminLogin();
+});
+
+function doAdminLogin() {
+  const pw = document.getElementById('input-admin-pw').value;
+  if (pw === adminPassword) {
+    document.getElementById('modal-admin-login').classList.remove('open');
+    switchView('admin');
+  } else {
+    document.getElementById('input-admin-pw').value = '';
+    document.getElementById('input-admin-pw').placeholder = 'Senha incorreta';
+    setTimeout(() => document.getElementById('input-admin-pw').placeholder = '••••••', 1500);
+  }
+}
+
+document.getElementById('btn-go-tablet').addEventListener('click', () => switchView('tablet'));
+
+function switchView(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+  document.getElementById('view-switcher-tablet').style.display = v === 'tablet' ? '' : 'none';
+  document.getElementById('view-switcher-admin').style.display = v === 'admin' ? '' : 'none';
+  if (v === 'admin') {
+    renderRegistros();
+    renderColabs();
+    loadConfigUI();
+    initManualTab();
+  }
+}
+
+// ══════════════════════════════════════
+//  ADMIN TABS
+// ══════════════════════════════════════
+document.querySelectorAll('.admin-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+    if (tab.dataset.tab === 'manual') initManualTab();
+  });
+});
+
+// ══════════════════════════════════════
+//  RENDER REGISTROS
+// ══════════════════════════════════════
+function tipoBadge(tipo) {
+  if (tipo === 'Entrada')       return 'badge-entrada';
+  if (tipo === 'Saída')         return 'badge-saida';
+  if (tipo === 'Saída almoço')  return 'badge-pendente';
+  if (tipo === 'Volta almoço')  return 'badge-sync';
+  return 'badge-entrada';
+}
+
+function renderRegistros() {
+  const filter = document.getElementById('filter-date').value;
+  const filterColab = document.getElementById('filter-colab').value;
+  const today = new Date().toLocaleDateString('pt-BR');
+  const weekAgo = new Date(Date.now() - 7*24*3600*1000).toLocaleDateString('pt-BR');
+
+  let regs = loadRegistros();
+  const pending = regs.filter(r => !r.synced).length;
+  document.getElementById('pending-sync-info').style.display = pending > 0 ? '' : 'none';
+  document.getElementById('pending-count-badge').textContent = pending;
+
+  if (filter === 'today') regs = regs.filter(r => r.data === today);
+  // week: simple filter by date string — good enough for demo
+  if (filterColab) regs = regs.filter(r => r.colabId === filterColab);
+
+  regs = regs.slice().reverse();
+  const tbody = document.getElementById('registros-tbody');
+  tbody.innerHTML = '';
+  document.getElementById('registros-count').textContent =
+    regs.length + (filter === 'today' ? ' entrada(s) hoje' : ' registros');
+
+  if (regs.length === 0) {
+    document.getElementById('registros-empty').style.display = '';
+  } else {
+    document.getElementById('registros-empty').style.display = 'none';
+    regs.forEach(r => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="name">${r.nome}</td>
+        <td><span class="badge ${tipoBadge(r.tipo)}">${r.tipo}</span></td>
+        <td class="time">${r.horario}</td>
+        <td>${r.data}</td>
+        <td><span class="badge ${r.synced ? 'badge-saida' : 'badge-pendente'}">${r.synced ? '✓ Sync' : '⏳ Pendente'}</span>${r.manual ? ' <span class="badge badge-sync">Manual</span>' : ''}</td>
+        <td><button class="btn btn-danger btn-sm" data-del="${r.id}">✕</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // Populate colab filter
+  const sel = document.getElementById('filter-colab');
+  const current = sel.value;
+  sel.innerHTML = '<option value="">Todos os colaboradores</option>';
+  loadColabs().forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.id; opt.textContent = c.nome;
+    if (c.id === current) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+document.getElementById('filter-date').addEventListener('change', renderRegistros);
+document.getElementById('filter-colab').addEventListener('change', renderRegistros);
+
+document.getElementById('registros-tbody').addEventListener('click', e => {
+  const btn = e.target.closest('[data-del]');
+  if (!btn) return;
+  const id = btn.dataset.del;
+  const regs = loadRegistros().filter(r => r.id !== id);
+  saveRegistros(regs);
+  renderRegistros();
+  showToast('Registro removido.');
+});
+
+// ══════════════════════════════════════
+//  RENDER COLABORADORES
+// ══════════════════════════════════════
+function renderColabs() {
+  const grid = document.getElementById('colab-grid');
+  grid.innerHTML = '';
+  const colabs = loadColabs();
+  colabs.forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'colab-card';
+    const initials = c.nome.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+    const pinStatus = c.pin
+      ? `<span class="badge badge-saida">PIN ativo</span>`
+      : `<span class="badge badge-pendente">Aguarda 1º acesso</span>`;
+    const activeStatus = c.ativo
+      ? `<span class="badge badge-entrada">Ativo</span>`
+      : `<span class="badge" style="background:rgba(168,90,90,0.2);color:var(--red-light)">Inativo</span>`;
+    card.innerHTML = `
+      <div class="colab-card-header">
+        <div class="colab-avatar">${initials}</div>
+        <div>
+          <div class="colab-name">${c.nome}</div>
+          <div class="colab-pin-info">ID: ${c.id}</div>
+        </div>
+      </div>
+      <div class="colab-status">${pinStatus} ${activeStatus}</div>
+      <div class="colab-card-footer">
+        <button class="btn btn-outline btn-sm" data-toggle="${c.id}">${c.ativo ? 'Desativar' : 'Ativar'}</button>
+        <button class="btn btn-danger btn-sm" data-resetpin="${c.id}" data-resetname="${c.nome}">Resetar PIN</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+document.getElementById('colab-grid').addEventListener('click', e => {
+  const toggleBtn = e.target.closest('[data-toggle]');
+  const resetBtn  = e.target.closest('[data-resetpin]');
+  if (toggleBtn) {
+    const colabs = loadColabs();
+    const idx = colabs.findIndex(c => c.id === toggleBtn.dataset.toggle);
+    colabs[idx].ativo = !colabs[idx].ativo;
+    saveColabs(colabs);
+    renderColabs();
+  }
+  if (resetBtn) {
+    pendingResetId = resetBtn.dataset.resetpin;
+    document.getElementById('reset-pin-sub').textContent =
+      `Resetar PIN de ${resetBtn.dataset.resetname}? O colaborador precisará cadastrar novo PIN.`;
+    document.getElementById('modal-reset-pin').classList.add('open');
+  }
+});
+
+let pendingResetId = null;
+document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+  document.getElementById('modal-reset-pin').classList.remove('open');
+  pendingResetId = null;
+});
+document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+  if (!pendingResetId) return;
+  const colabs = loadColabs();
+  const idx = colabs.findIndex(c => c.id === pendingResetId);
+  colabs[idx].pin = null;
+  saveColabs(colabs);
+  document.getElementById('modal-reset-pin').classList.remove('open');
+  pendingResetId = null;
+  renderColabs();
+  showToast('PIN resetado. O colaborador escolherá novo PIN no próximo acesso.');
+});
+
+// Add colaborador
+document.getElementById('btn-add-colab').addEventListener('click', () => {
+  document.getElementById('modal-add-colab').classList.add('open');
+  document.getElementById('input-colab-name').value = '';
+  document.getElementById('input-colab-name').focus();
+});
+document.getElementById('btn-cancel-add-colab').addEventListener('click', () => {
+  document.getElementById('modal-add-colab').classList.remove('open');
+});
+document.getElementById('btn-confirm-add-colab').addEventListener('click', () => {
+  const name = document.getElementById('input-colab-name').value.trim();
+  if (!name) return;
+  const colabs = loadColabs();
+  colabs.push({ id: 'c' + Date.now(), nome: name, pin: null, ativo: true, criado: new Date().toISOString() });
+  saveColabs(colabs);
+  document.getElementById('modal-add-colab').classList.remove('open');
+  renderColabs();
+  showToast(`${name} adicionado(a).`);
+});
+
+// ══════════════════════════════════════
+//  CONFIG UI
+// ══════════════════════════════════════
+function loadConfigUI() {
+  const cfg = loadConfig();
+  document.getElementById('sheets-url').value = cfg.sheetsUrl || '';
+  document.getElementById('admin-password').value = '';
+}
+
+document.getElementById('btn-save-sheets-url').addEventListener('click', () => {
+  const cfg = loadConfig();
+  cfg.sheetsUrl = document.getElementById('sheets-url').value.trim();
+  saveConfig(cfg);
+  showToast('URL do Google Sheets salva.');
+});
+
+document.getElementById('btn-save-password').addEventListener('click', () => {
+  const pw = document.getElementById('admin-password').value.trim();
+  if (!pw) return;
+  const cfg = loadConfig();
+  cfg.adminPassword = pw;
+  saveConfig(cfg);
+  adminPassword = pw;
+  document.getElementById('admin-password').value = '';
+  showToast('Senha atualizada.');
+});
+
+// ══════════════════════════════════════
+//  SYNC
+// ══════════════════════════════════════
+async function trySyncBackground() {
+  const cfg = loadConfig();
+  if (!cfg.sheetsUrl) return;
+  const regs = loadRegistros();
+  const pending = regs.filter(r => !r.synced);
+  if (pending.length === 0) return;
+  try {
+    const res = await fetch(cfg.sheetsUrl, {
+      method: 'POST',
+      body: JSON.stringify(pending),
+      headers: { 'Content-Type': 'application/json' }
+    });
+    if (res.ok) {
+      const ids = new Set(pending.map(r => r.id));
+      const updated = regs.map(r => ids.has(r.id) ? {...r, synced: true} : r);
+      saveRegistros(updated);
+      updateSyncStatus(true);
+    }
+  } catch {
+    updateSyncStatus(false);
+  }
+}
+
+function updateSyncStatus(online) {
+  document.getElementById('sync-dot').className = 'sync-dot' + (online ? '' : ' offline');
+  document.getElementById('sync-label').textContent = online ? 'Online' : 'Offline';
+}
+
+document.getElementById('btn-sync-now').addEventListener('click', async () => {
+  document.getElementById('btn-sync-now').textContent = '⏳ Sincronizando...';
+  await trySyncBackground();
+  document.getElementById('btn-sync-now').textContent = '↑ Sincronizar';
+  renderRegistros();
+  showToast('Sincronização concluída.');
+});
+
+// Check connectivity
+setInterval(() => {
+  updateSyncStatus(navigator.onLine);
+  if (navigator.onLine) trySyncBackground();
+}, 30000);
+
+// ══════════════════════════════════════
+//  EXPORT CSV
+// ══════════════════════════════════════
+function exportCSV(regs) {
+  const rows = [['ID','Colaborador','Tipo','Horário','Data','Sincronizado']];
+  regs.forEach(r => rows.push([r.id, r.nome, r.tipo, r.horario, r.data, r.synced ? 'Sim' : 'Não']));
+  const csv = rows.map(r => r.join(';')).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'ponto_' + new Date().toLocaleDateString('pt-BR').replace(/\//g,'-') + '.csv';
+  a.click();
+}
+
+document.getElementById('btn-export-csv').addEventListener('click', () => {
+  const today = new Date().toLocaleDateString('pt-BR');
+  exportCSV(loadRegistros().filter(r => r.data === today));
+});
+document.getElementById('btn-export-all').addEventListener('click', () => exportCSV(loadRegistros()));
+
+document.getElementById('btn-clear-synced').addEventListener('click', () => {
+  saveRegistros(loadRegistros().filter(r => !r.synced));
+  renderRegistros();
+  showToast('Registros sincronizados removidos.');
+});
+
+// ══════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+// ══════════════════════════════════════
+//  MANUAL ENTRY
+// ══════════════════════════════════════
+function initManualTab() {
+  // Populate collaborator dropdown
+  const sel = document.getElementById('manual-colab');
+  const current = sel.value;
+  sel.innerHTML = '<option value="">Selecione...</option>';
+  loadColabs().filter(c => c.ativo).forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.id; opt.textContent = c.nome;
+    if (c.id === current) opt.selected = true;
+    sel.appendChild(opt);
+  });
+
+  // Set default date/time to now
+  const now = new Date();
+  document.getElementById('manual-data').value = now.toISOString().slice(0,10);
+  document.getElementById('manual-horario').value =
+    now.toTimeString().slice(0,5);
+
+  renderManualRegistros();
+}
+
+function renderManualRegistros() {
+  const tbody = document.getElementById('manual-tbody');
+  const regs = loadRegistros().filter(r => r.manual).slice().reverse().slice(0,20);
+  tbody.innerHTML = '';
+  document.getElementById('manual-empty').style.display = regs.length === 0 ? '' : 'none';
+  regs.forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="name">${r.nome}</td>
+      <td><span class="badge badge-${r.tipo === 'Entrada' ? 'entrada' : 'saida'}">${r.tipo}</span></td>
+      <td class="time">${r.horario}</td>
+      <td>${r.data}</td>
+      <td style="color:var(--text-muted);font-size:12px">${r.obs || '—'}</td>
+      <td><button class="btn btn-danger btn-sm" data-del="${r.id}">✕</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+document.getElementById('btn-salvar-manual').addEventListener('click', () => {
+  const colabId = document.getElementById('manual-colab').value;
+  const tipo = document.querySelector('input[name="manual-tipo"]:checked').value;
+  const dataVal = document.getElementById('manual-data').value;
+  const horario = document.getElementById('manual-horario').value;
+  const obs = document.getElementById('manual-obs').value.trim();
+
+  if (!colabId || !dataVal || !horario) {
+    showToast('Preencha colaborador, data e horário.');
+    return;
+  }
+
+  const colab = loadColabs().find(c => c.id === colabId);
+  // Format date as dd/mm/yyyy
+  const [y,m,d] = dataVal.split('-');
+  const dataFormatted = `${d}/${m}/${y}`;
+
+  const reg = {
+    id: 'manual_' + Date.now(),
+    colabId,
+    nome: colab.nome,
+    tipo,
+    horario,
+    data: dataFormatted,
+    ts: new Date().toISOString(),
+    synced: false,
+    manual: true,
+    obs
+  };
+
+  const regs = loadRegistros();
+  regs.push(reg);
+  saveRegistros(regs);
+
+  document.getElementById('manual-obs').value = '';
+  renderManualRegistros();
+  renderRegistros();
+  showToast(`Registro manual de ${colab.nome} salvo.`);
+  trySyncBackground();
+});
+
+document.getElementById('manual-tbody').addEventListener('click', e => {
+  const btn = e.target.closest('[data-del]');
+  if (!btn) return;
+  saveRegistros(loadRegistros().filter(r => r.id !== btn.dataset.del));
+  renderManualRegistros();
+  renderRegistros();
+  showToast('Registro removido.');
+});
+
+// ══════════════════════════════════════
+//  FIRST-LOGIN FLOW (tablet side)
+//  If colab has no PIN, trigger setup
+//  We detect this by having a special "setup" area
+//  Triggered when user types their name initials — 
+//  Actually: no name on tablet. Admin triggers setup by resetting PIN.
+//  On tablet: if someone types a PIN that matches no one AND
+//  there's a colab awaiting first setup, prompt them.
+//  Better UX: show "Primeiro acesso?" button
+// ══════════════════════════════════════
+const firstAccessBtn = document.createElement('button');
+firstAccessBtn.className = 'switcher-btn';
+firstAccessBtn.style.cssText = 'margin-bottom:8px;display:block';
+firstAccessBtn.textContent = '1º acesso';
+firstAccessBtn.addEventListener('click', showFirstAccessList);
+document.getElementById('view-switcher-tablet').prepend(firstAccessBtn);
+
+function showFirstAccessList() {
+  const pending = loadColabs().filter(c => !c.pin && c.ativo);
+  if (pending.length === 0) {
+    showFeedback(false, '', '', 'Nenhum colaborador aguardando 1º acesso.');
+    return;
+  }
+  // If only one, start immediately
+  if (pending.length === 1) { startSetup(pending[0]); return; }
+  // Otherwise pick from list — create a quick overlay
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px';
+  const title = document.createElement('div');
+  title.style.cssText = 'font-family:Playfair Display,serif;font-size:20px;color:#C9A84C;margin-bottom:8px';
+  title.textContent = 'Quem está fazendo o 1º acesso?';
+  overlay.appendChild(title);
+  pending.forEach(c => {
+    const btn = document.createElement('button');
+    btn.style.cssText = 'background:#332C1E;border:1px solid rgba(201,168,76,0.2);border-radius:12px;color:#F5EDD8;font-size:16px;padding:14px 40px;cursor:pointer;font-family:DM Sans,sans-serif;width:100%;max-width:320px';
+    btn.textContent = c.nome;
+    btn.addEventListener('click', () => { document.body.removeChild(overlay); startSetup(c); });
+    overlay.appendChild(btn);
+  });
+  const cancel = document.createElement('button');
+  cancel.style.cssText = 'margin-top:8px;background:none;border:none;color:#6B5E42;cursor:pointer;font-size:13px';
+  cancel.textContent = 'Cancelar';
+  cancel.addEventListener('click', () => document.body.removeChild(overlay));
+  overlay.appendChild(cancel);
+  document.body.appendChild(overlay);
+}
+</script>
+</body>
+</html>
